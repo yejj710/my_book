@@ -2,8 +2,8 @@
 
 
 ```sh
-/start_profile  # 开始抓torch profile
-/stop_profile   # 结束抓profile
+curl -X POST http://127.0.0.1:1234/start_profile  # 开始抓torch profile
+curl -X POST http://127.0.0.1:1234/stop_profile   # 结束抓profile
 ```
 
 

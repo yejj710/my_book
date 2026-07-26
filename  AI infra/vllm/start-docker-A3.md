@@ -49,6 +49,7 @@ docker run --name ${NAME} -it -d --net=host --shm-size=128g \
     -v /usr/share/zoneinfo/Asia/Shanghai:/etc/localtime \
     -v /root:/host_root \
     -v /root/.cache:/root/.cache \
+    -e http_proxy=http://127.0.0.1:6897 -e https_proxy=http://127.0.0.1:6897 -e no_proxy=localhost,127.0.0.1 \
     ${IMAGES_ID}
 
 ```
