@@ -59,10 +59,31 @@ curl -X POST http://127.0.0.1:1234/stop_profile
 直接dump的profiling数据不能看，需要解析后才可以使用msinsight工具打开，解析脚本很简单：
 
 ```py
+import sys
+from pathlib import Path
+
 from torch_npu.profiler.profiler import analyse
 
+
+def analyse_subdirs(root_path):
+    """Run torch_npu profiler analyse on each direct child directory."""
+    root = Path(root_path).expanduser().resolve()
+    if not root.is_dir():
+        raise NotADirectoryError(f"not a directory: {root}")
+
+    subdirs = sorted(path for path in root.iterdir() if path.is_dir())
+    if not subdirs:
+        raise FileNotFoundError(f"no direct child directories found in: {root}")
+
+    for subdir in subdirs:
+        print(f"analyse: {subdir}")
+        analyse(str(subdir))
+
+
 if __name__ == "__main__":
-    analyse("/home/yejj/prof/tp16_ep16/dp0_pp0_tp0_dcp0_ep0_rank0_2580343_20260703145033329_ascend_pt")
+    if len(sys.argv) != 2:
+        raise SystemExit(f"Usage: {sys.argv[0]} <profile-root-dir>")
+
+    analyse_subdirs(sys.argv[1])
 
 ```
-

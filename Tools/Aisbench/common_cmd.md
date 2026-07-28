@@ -7,7 +7,7 @@
 ais_bench --models vllm_api_general_chat --datasets gpqa_gen_0_shot_cot_chat_prompt --debug --num-warmups 0 --dump-eval-details
 # gsm8k
 ais_bench --models vllm_api_general_chat --datasets gsm8k_gen_0_shot_cot_chat_prompt --debug --num-warmups 0 --dump-eval-details
-# aime
+# aime25
 ais_bench --models vllm_api_general_chat --datasets aime2025_gen_0_shot_chat_prompt --debug --num-warmups 0 --dump-eval-details
 ```
 
@@ -57,11 +57,14 @@ commit-id:d7d1346d02505ae3ec78ff1d4231945285b3d0c1
 执行命令：
 
 ```sh
-python3 aisbench_test.py --input_len 16384 --output_len 1024 --data_num 32 --concurrency 8 --request_rate 0 --test_type stream
+python3 aisbench_test.py --input_len 16384 --output_len 1024 --data_num 64 --concurrency 16 --request_rate 0 --test_type stream
 ```
 
 ```sh
-python3 aisbench_test.py --input_len 131072 --output_len 1024 --data_num 8 --concurrency 2 --request_rate 0 --test_type stream --repeat_rate 0.9 --dataset_type prefix_cache --prefix_test
+python3 aisbench_test.py --input_len 131072 --output_len 1024 --data_num 128 --concurrency 32 --request_rate 0 --test_type stream --repeat_rate 0.999 --dataset_type prefix_cache --prefix_test --dp 4
+
+# 每次跑完记得清理prefix cache
+curl -X POST http://127.0.0.1:1234/reset_prefix_cache
 ```
 
 ```sh
@@ -83,3 +86,4 @@ python3 aisbench_test.py --input_len 32768 --output_len 512 --data_num 8 --concu
 ```
 --dataset_type prefix_cache --prefix_test --dp <实际DP数>
 ```
+
