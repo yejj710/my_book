@@ -21,7 +21,7 @@ if enable_force_load_balance:
 下面是一个常用的写法：
 
 ```py
-enable_force_load_balance = T
+enable_force_load_balance = True
 if enable_force_load_balance:
     random_matrix = torch.randint(
         low=0,
