@@ -1,6 +1,16 @@
-## kill 残留进程
+# kill vllm进程
 
+## 单DP
 
+如果是正常启动的服务化，直接执行下面的命令便可以将进程关闭
+
+```sh
+pkill -f "VLLM::EngineCore"
+```
+
+## 多DP
+
+每个DP会有自己的engingCore进程，且会有大量的fork和spawn进程，单个进程kill很麻烦，直接执行下面命令
 
 ```sh
 # 第一轮：发送 SIGTERM，优雅终止所有相关进程
@@ -10,6 +20,7 @@ pkill -TERM -f '[E]ngineCore' || true
 pkill -TERM -f '[A]PIServer' || true
 pkill -TERM -f '[W]orker' || true
 
+# 等待 8 秒，让进程有时间处理 TERM 信号并退出
 sleep 8
 
 # 第二轮：发送 SIGKILL，强制杀死仍然存活的进程（如有）
@@ -19,4 +30,3 @@ pkill -KILL -f '[E]ngineCore' || true
 pkill -KILL -f '[A]PIServer' || true
 pkill -KILL -f '[W]orker' || true
 ```
-
