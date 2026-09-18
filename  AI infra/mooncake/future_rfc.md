@@ -10,3 +10,124 @@
 ### take_event api (vllm)
 如果将mooncake-store做为一个backend，可以在上层实现细致的api屏蔽掉store过程，但是例如kv 驱逐、移动等行为无法被router感知到
 ### 独立发布kv事件
+
+```mermaid
+flowchart TD
+    subgraph "gateway/router"
+        HTTP_Client["HTTP Client"]
+    end
+
+    subgraph "Mooncake Conductor"
+        EventManager["EventManager"]
+        ZMQClient["ZMQClient"]
+        KVEventHandler["KVEventHandler"]
+        PrefixCacheTable["PrefixCacheTable"]
+    end
+    subgraph "vLLM/SGlang/etc.."
+        AI_Service["AI Inference Service"]
+        KV_Event["kv-event"]
+    end
+
+    %% Startup Flow
+    EventManager -->|Creates & Manages| ZMQClient
+    ZMQClient -->|Registers Handler| KVEventHandler
+    
+    %% Data Flow: Event Reception
+    AI_Service -->|ZMQ SUB/DEALER Socket| ZMQClient
+    AI_Service -->|Generate kv-event| KV_Event
+    ZMQClient -->|Forwards Event| KVEventHandler
+    
+    %% Data Flow: Event Processing
+    KVEventHandler -->|Processes| KV_Event
+    KV_Event -->|Processed by| PrefixCacheTable
+    
+    %% Data Flow: Query Processing
+    HTTP_Client -->|HTTP Request| EventManager
+    EventManager -->|Query Cache| PrefixCacheTable
+    PrefixCacheTable -->|Returns Hit Ratio| EventManager
+    EventManager -->|HTTP Response| HTTP_Client
+
+    %% Styling
+    classDef component fill:#f9f,stroke:#333,stroke-width:2px;
+    classDef external fill:#bbf,stroke:#333,stroke-width:2px;
+    classDef data fill:#bfb,stroke:#333,stroke-width:2px;
+    
+    class EventManager,ZMQClient,KVEventHandler,PrefixCacheTable component;
+    class AI_Service,HTTP_Client external;
+    class KVEvent,BlockStored,BlockRemoved,StoredEvent,RemovedEvent,ReplayRequest data;
+```
+
+
+
+
+
+```json
+{
+    "tenant_id": {
+        "api_server_unique_name": {
+            "longest_matched": 100, // the number of longest prefix matched token among multiple DPs(if there are)
+            "GPU": 20, // device pool cache, managered by inference engine (vLLM/SGLang, etc.)
+            "DP": {
+                0: 10,
+                1: 20
+            },
+            // G2 cache, p2p/mooncake-master store (DRAM)
+            "CPU": 60,
+            // G3 cache, p2p/mooncake-master store (SSD, 3fs, nfs, dfs, etc.)
+            "DISK": 10 // disk-pool space matched prefix token number
+        },
+        ... // other engine instance
+    },
+    ... // other tenant
+}
+```
+
+
+
+```json
+// 提供给外部组件将推理引擎的kv-event publisher信息注册给mooncake kv-indexer
+
+/register   POST
+{
+    "ip": "127.0.0.1",
+    "port": 5557,
+    "replay_port": 5558,   // optional
+    "type": "vLLM/Mooncake/SGLang",
+    "modelname": "qwen2.5",
+    "lora_name": None,  // (optinoal)
+    "tenant_id": None,  // (optional)
+}
+
+// 提供给外部组件将推理引擎的服务注销信息注册给mooncake kv-indexer
+
+/unregister  POST
+{
+    "type": "vLLM/Mooncake/SGLang",
+    "modelname": "qwen2.5",
+    "lora_name": "sql-adapter"
+}
+```
+
+
+
+
+
+
+
+```json
+{
+    "instance_id": {
+        // Each model service uses its own independent block_size, token_num = block_size * matched_hash_key
+        "longest_matched": 100, 
+        "GPU": 20, 
+        "DP": {
+            0: 10,
+            1: 20
+        },
+        "CPU": 60,
+        "DISK": 10
+    },
+    ... // other engine instance
+}
+```
+

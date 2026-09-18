@@ -50,17 +50,27 @@ commit-id:d7d1346d02505ae3ec78ff1d4231945285b3d0c1
 
 几个典型场景验证：
 
-序列长度： 16k/1k、32k/0.5k、128k/1k；
+序列长度：3.5k/1.5k 、8k/1k、16k/1k、32k/0.5k、128k/1k；
 
 验证分为高吞吐和低时延两大场景，其中高吞吐卡TPOT 50ms，低时延卡TPOT 20ms
 
 执行命令：
 
 ```sh
-python3 aisbench_test.py --input_len 16384 --output_len 1024 --data_num 64 --concurrency 16 --request_rate 0 --test_type stream
+# 3.5k/1.5k
+python3 aisbench_test.py --input_len 3584 --output_len 1536 --data_num 32 --concurrency 8 --request_rate 0 --test_type stream
+
+# 8k/1k
+python3 aisbench_test.py --input_len 8192 --output_len 1024 --data_num 64 --concurrency 16 --request_rate 0 --test_type stream
+
+# 16k/1k
+python3 aisbench_test.py --input_len 16384 --output_len 1024 --data_num 32 --concurrency 8 --request_rate 0 --test_type stream
 ```
 
 ```sh
+python3 aisbench_test.py --input_len 131072 --output_len 1024 --data_num 32 --concurrency 8 --request_rate 0 --test_type stream --repeat_rate 0.9 --dataset_type prefix_cache --prefix_test --dp 4
+
+# 0.999前缀，纯打Decode看吞吐
 python3 aisbench_test.py --input_len 131072 --output_len 1024 --data_num 128 --concurrency 32 --request_rate 0 --test_type stream --repeat_rate 0.999 --dataset_type prefix_cache --prefix_test --dp 4
 
 # 每次跑完记得清理prefix cache
@@ -86,4 +96,3 @@ python3 aisbench_test.py --input_len 32768 --output_len 512 --data_num 8 --concu
 ```
 --dataset_type prefix_cache --prefix_test --dp <实际DP数>
 ```
-
