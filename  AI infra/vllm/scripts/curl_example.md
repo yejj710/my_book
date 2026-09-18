@@ -5,7 +5,7 @@
 ## think
 
 ```sh
-curl http://127.0.0.1:1234/v1/chat/completions \
+curl http://127.0.0.1:8000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "minimax-m3",
@@ -28,5 +28,36 @@ curl http://127.0.0.1:1234/v1/chat/completions \
 ## tool-call测试
 
 ```sh
+curl http://127.0.0.1:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "minimax-m3",
+    "messages": [{"role": "user", "content": "上海什么天气？"}],
+    "max_tokens": 300,
+    "stream": false,
+    "tool_choice": "auto",
+    "tools": [
+        {
+            "type": "function",
+            "function": {
+                "name": "get_weather",
+                "description": "城市现在是什么天气",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "location": {
+                            "type": "string",
+                            "description": "国家或者城市，比如云南，贵州"
+                        }
+                    },
+                    "required": ["location"],
+                    "additionalProperties": false
+                }
+            }
+        }
+    ],
+    "chat_template_kwargs": {"thinking_mode": "disabled"}
+  }'
+#   | python -m json.tool --no-ensure-ascii
 ```
 

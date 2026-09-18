@@ -28,11 +28,8 @@ Host 197
 
 ## chrome 反向
 
-
-
-
+通过web access skill，里面有提示应该如何配置chrome的反向隧道
 
 
 ## clash 反向
 
-我现在docker没有运行，但是我可以通过 ip addr 看到一个 docker0的网络，并且 ip route 执行的时候可以看到172.17.0.0/16  dev docker0  proto kernel scope link src 172.17.0.1 linkdown
